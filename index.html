@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ephemeral Notes — A Memory Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --fg: #e8e8ec;
+      --muted: #6b6b7a;
+      --accent: #00d4aa;
+      --accent-dim: #00d4aa33;
+      --card: #181820;
+      --border: #2a2a3a;
+      --danger: #ff4757;
+      --warning: #ffa502;
+      --font-ui: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 16px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 48px rgba(0,0,0,0.5);
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme]) {
+        --bg: #f8f9fb;
+        --bg-elevated: #ffffff;
+        --fg: #1a1a2e;
+        --muted: #8b8ba5;
+        --accent: #00a888;
+        --accent-dim: #00a88822;
+        --card: #ffffff;
+        --border: #e0e0ec;
+        --shadow: 0 4px 24px rgba(0,0,0,0.08);
+        --shadow-lg: 0 8px 48px rgba(0,0,0,0.12);
+      }
+    }
+
+    /* SEASONAL THEMES */
+    [data-theme="winter"] {
+      --bg: #0d1b2a;
+      --bg-elevated: #1b2a4a;
+      --fg: #e0f2fe;
+      --muted: #7dd3fc;
+      --accent: #00ffff;
+      --accent-dim: #00ffff22;
+      --card: #142a4a;
+      --border: #1e3a5f;
+    }
+
+    [data-theme="spring"] {
+      --bg: #0f1f0f;
+      --bg-elevated: #1a2e1a;
+      --fg: #e8f5e9;
+      --muted: #81c784;
+      --accent: #69f0ae;
+      --accent-dim: #69f0ae22;
+      --card: #153015;
+      --border: #254025;
+    }
+
+    [data-theme="summer"] {
+      --bg: #1a0f00;
+      --bg-elevated: #2d1f0a;
+      --fg: #fff8e1;
+      --muted: #ffd54f;
+      --accent: #ffb300;
+      --accent-dim: #ffb30022;
+      --card: #2a1800;
+      --border: #402800;
+    }
+
+    [data-theme="autumn"] {
+      --bg: #1a0d00;
+      --bg-elevated: #2d1500;
+      --fg: #fef3e2;
+      --muted: #ffab40;
+      --accent: #ff6d00;
+      --accent-dim: #ff6d0022;
+      --card: #2a0f00;
+      --border: #401800;
+    }
+
+    [data-theme="halloween"] {
+      --bg: #0a000a;
+      --bg-elevated: #1a001a;
+      --fg: #f3e5f5;
+      --muted: #ce93d8;
+      --accent: #ff00ff;
+      --accent-dim: #ff00ff22;
+      --card: #140014;
+      --border: #2a002a;
+    }
+
+    [data-theme="christmas"] {
+      --bg: #0a1628;
+      --bg-elevated: #142d4a;
+      --fg: #f5f5f5;
+      --muted: #b0bec5;
+      --accent: #c62828;
+      --accent-dim: #c6282822;
+      --card: #0d2038;
+      --border: #1a3a5c;
+    }
+
+    [data-theme="valentine"] {
+      --bg: #1a0010;
+      --bg-elevated: #2d001a;
+      --fg: #ffeef0;
+      --muted: #f8bbd0;
+      --accent: #ec407a;
+      --accent-dim: #ec407a22;
+      --card: #240012;
+      --border: #3a001e;
+    }
+
+    [data-theme="april-fools"] {
+      --bg: #0f0f1a;
+      --bg-elevated: #1a1a2e;
+      --fg: #ffffff;
+      --muted: #ff6b6b;
+      --accent: #ff6b6b;
+      --accent-dim: #ff6b6b22;
+      --card: #141424;
+      --border: #2a2a44;
+      animation: rainbow-shift 10s linear infinite;
+    }
+
+    @keyframes rainbow-shift {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    [data-theme="pride"] {
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --fg: #ffffff;
+      --muted: #ffffff80;
+      --accent: #ff007f;
+      --accent-dim: #ff007f22;
+      --card: #181820;
+      --border: #2a2a3a;
+      background: linear-gradient(90deg, #e40303, #ff8c00, #ffed00, #008026, #004dff, #750787);
+      background-size: 600% 600%;
+      animation: pride-flow 8s ease infinite;
+    }
+
+    @keyframes pride-flow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    [data-theme="midnight"] {
+      --bg: #030308;
+      --bg-elevated: #0a0a12;
+      --fg: #8b9dc3;
+      --muted: #4a5a7a;
+      --accent: #5b8cff;
+      --accent-dim: #5b8cff22;
+      --card: #080810;
+      --border: #141420;
+    }
+
+    [data-theme="solar-flare"] {
+      --bg: #1a0800;
+      --bg-elevated: #2d1200;
+      --fg: #fff3e0;
+      --muted: #ffb74d;
+      --accent: #ff6f00;
+      --accent-dim: #ff6f0033;
+      --card: #240a00;
+      --border: #3d1400;
+      animation: solar-pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes solar-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-dim); }
+      50% { box-shadow: 0 0 40px 20px var(--accent-dim); }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--fg);
+      transition: background var(--transition), color var(--transition);
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, var(--accent-dim) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, var(--accent-dim) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background var(--transition);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--muted));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .ephemeral-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: var(--danger);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: var(--font-mono);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* MAIN AREA */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+        gap: 16px;
+      }
+    }
+
+    /* EDITOR PANEL */
+    .editor-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 1.1rem;
+    }
+
+    .tool-btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .tool-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .tool-btn.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: white;
+      animation: record-pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes record-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--danger); }
+      50% { box-shadow: 0 0 16px 8px var(--danger); }
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .word-count {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    #editor {
+      flex: 1;
+      padding: 20px;
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--fg);
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    #editor::placeholder {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    #editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--muted);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-section {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .section-content {
+      padding: 16px 20px;
+    }
+
+    /* MEMORY CARDS */
+    .memory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .memory-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .memory-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform var(--transition);
+    }
+
+    .memory-card:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .memory-card:hover::before {
+      transform: scaleY(1);
+    }
+
+    .memory-preview {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--fg);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .memory-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .memory-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 0.65rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .memory-tag.image { background: var(--warning); color: var(--bg); }
+    .memory-tag.audio { background: var(--accent); color: var(--bg); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .upload-zone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      color: var(--muted);
+      transition: color var(--transition);
+    }
+
+    .upload-zone:hover .upload-icon {
+      color: var(--accent);
+    }
+
+    .upload-text {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .upload-text strong {
+      color: var(--fg);
+    }
+
+    /* IMAGE PREVIEWS */
+    .image-previews {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .image-preview {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-preview .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .image-preview:hover .remove-btn {
+      opacity: 1;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clear-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--danger);
+      background: transparent;
+      color: var(--danger);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .clear-btn:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all var(--transition);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      transform: scale(0.95);
+      transition: transform var(--transition);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-overlay.open .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .modal-close:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .keyboard-shortcuts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .shortcut {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .kbd-separator {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .shortcut-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* THEME CHOOSER & SETTINGS */
+.settings-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: all var(--transition);
+}
+
+.settings-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.settings-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 360px;
+  max-width: 92vw;
+  height: 100vh;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border);
+  transform: translateX(105%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 30;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-panel.open {
+  transform: translateX(0);
+}
+
+.settings-head {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+}
+
+.settings-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.setting-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.setting-group-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.8rem;
+}
+
+.setting-row:last-child { border-bottom: none; }
+
+.setting-row label {
+  flex: 1;
+  color: var(--fg);
+}
+
+.setting-row select,
+.setting-row input[type="range"] {
+  width: 130px;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.62rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--fg);
+}
+
+.theme-swatch:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.theme-swatch.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+.theme-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.export-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.export-btn-row button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.export-btn-row button:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.export-btn-row button.secondary {
+  background: transparent;
+  color: var(--accent);
+}
+
+.export-btn-row button.secondary:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.chroma-order {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+  min-height: 1em;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="default"] { --bg: #f8f9fb; }
+}
+
+/* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* REDUCED MOTION */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* FOCUS VISIBLE */
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      padding: 12px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--fg);
+      animation: slide-in 0.3s ease-out;
+    }
+
+    .toast.success { border-left: 3px solid var(--accent); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.warning { border-left: 3px solid var(--warning); }
+
+    @keyframes slide-in {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">🧠</div>
+        <span>Ephemeral Notes</span>
+      </div>
+      <div class="header-controls">
+        <span class="theme-badge" id="themeBadge">Default</span>
+        <span class="ephemeral-badge">No Save • Tab Close = Gone</span>
+        <button class="settings-btn" id="settingsBtn" aria-label="Open settings">⚙ Settings</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="editor-panel">
+        <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
+          <button class="tool-btn" id="boldBtn" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+          <button class="tool-btn" id="italicBtn" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+          <button class="tool-btn" id="underlineBtn" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+          <div class="toolbar-divider" aria-hidden="true"></div>
+          <button class="tool-btn" id="voiceBtn" title="Voice Dictation (Ctrl+Shift+V)" aria-label="Start voice dictation">🎤</button>
+          <button class="tool-btn" id="imageBtn" title="Insert Image (Ctrl+Shift+I)" aria-label="Insert image">🖼</button>
+          <div class="toolbar-divider" aria-hidden="true"></div>
+          <button class="tool-btn" id="shortcutsBtn" title="Keyboard Shortcuts (Ctrl+/)" aria-label="Show shortcuts">⌘/</button>
+          <span class="word-count" id="wordCount">0 words • 0 chars</span>
+        </div>
+        <textarea
+          id="editor"
+          placeholder="Type your thoughts... They'll vanish when you close this tab."
+          data-placeholder="Type your thoughts... They'll vanish when you close this tab."
+          spellcheck="true"
+          aria-label="Note editor"
+        ></textarea>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span class="section-title">Memory Palace</span>
+          </div>
+          <div class="section-content">
+            <div class="memory-list" id="memoryList" role="list" aria-label="Saved memories">
+              <div class="empty-state" id="emptyState">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                <p>No memories yet</p>
+                <p style="font-size: 0.75rem; margin-top: 4px;">Write something to begin training</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span class="section-title">Visual Memory</span>
+          </div>
+          <div class="section-content">
+            <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload images">
+              <input type="file" id="fileInput" accept="image/*" multiple aria-hidden="true">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p class="upload-text">Drop images or <strong>click to upload</strong></p>
+              <p class="upload-text" style="font-size: 0.7rem; margin-top: 4px;">PNG, JPG, WebP • Max 5MB each</p>
+            </div>
+            <div class="image-previews" id="imagePreviews" role="list" aria-label="Uploaded images"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="footer-left">
+        <div class="status-indicator" title="Session active">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="sessionTime">00:00</span>
+        </div>
+        <span id="themeHint">Theme: Auto (Seasonal)</span>
+      </div>
+      <div class="footer-right">
+        <button class="clear-btn" id="clearBtn" aria-label="Clear all memories">Clear Everything</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Keyboard Shortcuts</h2>
+        <button class="modal-close" id="closeModal" aria-label="Close shortcuts">✕</button>
+      </div>
+      <div class="keyboard-shortcuts">
+        <div class="shortcut"><kbd class="kbd">Ctrl</kbd><span class="kbd-separator">+</span><kbd class="kbd">B</kbd><span class="shortcut-desc">Bold</span></div>
+        <div class="shortcut"><kbd class="kbd">Ctrl</kbd><span class="kbd-separator">+</span><kbd class="kbd">I</kbd><span class="shortcut-desc">Italic</span></div>
+        <div class="shortcut"><kbd class="kbd">Ctrl</kbd><span class="kbd-separator">+</span><kbd class="kbd">U</kbd><span class="shortcut-desc">Underline</span></div>
+        <div class="shortcut"><kbd class="kbd">Ctrl</kbd><span class="kbd-separator">+</span><kbd class="kbd">Shift</kbd><span class="kbd-separator">+</span><kbd class="kbd">V</kbd><span class="shortcut-desc">Voice Dictation</span></div>
+        <div class="shortcut"><kbd class="kbd">Ctrl</kbd><span class="kbd-separator">+</span><kbd class="kbd">Shift</kbd><span class="kbd-separator">+</span><kbd class="kbd">I</kbd><span class="shortcut-desc">Insert Image</span></div>
+        <div class="shortcut"><kbd class="kbd">Ctrl</kbd><span class="kbd-separator">+</span><kbd class="kbd">/</kbd><span class="shortcut-desc">Show Shortcuts</span></div>
+        <div class="shortcut"><kbd class="kbd">Escape</kbd><span class="shortcut-desc">Close Modal / Stop Recording</span></div>
+        <div class="shortcut"><kbd class="kbd">Tab</kbd><span class="shortcut-desc">Navigate UI</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <aside class="settings-panel" id="settingsPanel" aria-label="Settings">
+    <div class="settings-head">
+      <span class="section-title">Settings &amp; Useless Stuff</span>
+      <button class="modal-close" id="closeSettings" aria-label="Close settings">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="setting-group">
+        <div class="setting-group-title">Themes (Manual Override)</div>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div class="chroma-order" id="chromaOrder">&nbsp;</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">Useless Customizations</div>
+        <div class="setting-row">
+          <label for="fontSize">Font size (px)</label>
+          <input type="range" id="fontSize" min="12" max="28" value="16">
+        </div>
+        <div class="setting-row">
+          <label for="radius">Corner radius (px)</label>
+          <input type="range" id="radius" min="0" max="32" value="16">
+        </div>
+        <div class="setting-row">
+          <label for="accentShift">Accent hue rotation</label>
+          <input type="range" id="accentShift" min="0" max="360" value="0">
+        </div>
+        <div class="setting-row">
+          <label for="wobble">Text wobble intensity</label>
+          <select id="wobble">
+            <option value="0">None</option>
+            <option value="1" selected>Normal</option>
+            <option value="3">Slightly unhinged</option>
+            <option value="7">Chaotic</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="kbdUseless">Extra useless toggles</label>
+          <input type="checkbox" id="kbdUseless" checked>
+        </div>
+        <div class="setting-row">
+          <label for="randomFact">Show random obscure fact</label>
+          <input type="checkbox" id="randomFact" checked>
+        </div>
+        <div class="setting-row">
+          <label for="particleCount">Confetti density</label>
+          <select id="particleCount">
+            <option value="0">None</option>
+            <option value="10">Sparse</option>
+            <option value="50" selected>Average</option>
+            <option value="200">Excessive</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="typingSound">Typewriter click sounds</label>
+          <select id="typingSound">
+            <option value="off" selected>Off</option>
+            <option value="mechanical">Mechanical</option>
+            <option value="beep">Retro beep</option>
+            <option value="thock">Thock</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">Export (Maximum Bloat)</div>
+        <p style="font-size:0.7rem;color:var(--muted);line-height:1.5;">
+          Exports at absurd resolution with every metadata field stuffed with meaningless provenance, ancient brushstroke counts, and 64KB random padding.
+        </p>
+        <div class="export-btn-row">
+          <button id="exportPngBtn">PNG (8K)</button>
+          <button id="exportPdfBtn" class="secondary">PDF (4K)</button>
+        </div>
+        <div class="setting-row" style="margin-top:10px;border:none;padding-top:0;">
+          <label for="exportPngMax">PNG max width (px)</label>
+          <input id="exportPngMax" type="number" value="3840" min="1920" max="12000" style="width:90px;padding:4px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg);">
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">Useless Stats</div>
+        <div class="setting-row"><span>Words in universe</span><strong id="statWords">0</strong></div>
+        <div class="setting-row"><span>Imaginary keystrokes</span><strong id="statKeys">0</strong></div>
+        <div class="setting-row"><span>Estimated entropy bits</span><strong id="statEntropy">0</strong></div>
+        <div class="setting-row"><span>Exports attempted</span><strong id="statExports">0</strong></div>
+        <div class="setting-row"><span>Current epoch (ms)</span><strong id="statEpoch">0</strong></div>
+      </div>
+    </div>
+  </aside>
+
+  <canvas id="exportCanvas" style="display:none"></canvas>
+
+  <script>
+    // ===== SEASONAL THEME ENGINE =====
+    const SEASONS = {
+      winter: { months: [11, 0, 1], name: '❄️ Winter' },
+      spring: { months: [2, 3, 4], name: '🌱 Spring' },
+      summer: { months: [5, 6, 7], name: '☀️ Summer' },
+      autumn: { months: [8, 9, 10], name: '🍂 Autumn' }
+    };
+
+    const SPECIAL_DATES = [
+      { check: (d) => d.getMonth() === 9 && d.getDate() === 31, theme: 'halloween', name: '🎃 Halloween' },
+      { check: (d) => d.getMonth() === 11 && d.getDate() >= 20, theme: 'christmas', name: '🎄 Christmas' },
+      { check: (d) => d.getMonth() === 11 && d.getDate() <= 5, theme: 'christmas', name: '🎄 Christmas' },
+      { check: (d) => d.getMonth() === 1 && d.getDate() === 14, theme: 'valentine', name: '💘 Valentine\'s' },
+      { check: (d) => d.getMonth() === 3 && d.getDate() === 1, theme: 'april-fools', name: '🤡 April Fools' },
+      { check: (d) => d.getMonth() === 5 && d.getDate() >= 1 && d.getDate() <= 30, theme: 'pride', name: '🏳️‍🌈 Pride Month' },
+      { check: (d) => d.getHours() >= 22 || d.getHours() < 5, theme: 'midnight', name: '🌙 Midnight' },
+      { check: (d) => d.getHours() >= 11 && d.getHours() <= 14 && Math.random() < 0.01, theme: 'solar-flare', name: '☀️ Solar Flare' }
+    ];
+
+    function getCurrentTheme() {
+      const now = new Date();
+
+      for (const special of SPECIAL_DATES) {
+        if (special.check(now)) return { theme: special.theme, name: special.name };
+      }
+
+      const month = now.getMonth();
+      for (const [key, season] of Object.entries(SEASONS)) {
+        if (season.months.includes(month)) return { theme: key, name: season.name };
+      }
+      return { theme: 'default', name: 'Default' };
+    }
+
+    let manualTheme = null;
+    let applySettingsToCSS = () => {};
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const badge = document.getElementById('themeBadge');
+      badge.textContent = manualTheme ? '🎛 ' + manualTheme : getCurrentTheme().name;
+      applySettingsToCSS();
+    }
+
+    // Initialize theme
+    applyTheme(getCurrentTheme().theme);
+
+    // Check for theme changes every minute
+    setInterval(() => {
+      if (!manualTheme) applyTheme(getCurrentTheme().theme);
+    }, 60000);
+
+    // ===== SESSION TIMER =====
+    const startTime = Date.now();
+    function updateSessionTime() {
+      const elapsed = Date.now() - startTime;
+      const mins = Math.floor(elapsed / 60000);
+      const secs = Math.floor((elapsed % 60000) / 1000);
+      document.getElementById('sessionTime').textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+    setInterval(updateSessionTime, 1000);
+    updateSessionTime();
+
+    // ===== EDITOR =====
+    const editor = document.getElementById('editor');
+    const wordCount = document.getElementById('wordCount');
+    const memoryList = document.getElementById('memoryList');
+    const emptyState = document.getElementById('emptyState');
+
+    let memories = [];
+    let nextMemoryId = 1;
+
+    function updateWordCount() {
+      const text = editor.value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const chars = text.length;
+      wordCount.textContent = `${words} word${words !== 1 ? 's' : ''} • ${chars} char${chars !== 1 ? 's' : ''}`;
+    }
+
+    editor.addEventListener('input', updateWordCount);
+    updateWordCount();
+
+    // Formatting buttons
+    function formatText(format) {
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const selectedText = editor.value.substring(start, end);
+
+      let wrapper = '';
+      if (format === 'bold') wrapper = '**';
+      else if (format === 'italic') wrapper = '*';
+      else if (format === 'underline') wrapper = '__';
+
+      const newText = wrapper + selectedText + wrapper;
+      editor.value = editor.value.substring(0, start) + newText + editor.value.substring(end);
+
+      if (selectedText) {
+        editor.setSelectionRange(start + wrapper.length, start + wrapper.length + selectedText.length);
+      } else {
+        editor.setSelectionRange(start + wrapper.length, start + wrapper.length);
+      }
+      editor.focus();
+      updateWordCount();
+    }
+
+    document.getElementById('boldBtn').addEventListener('click', () => formatText('bold'));
+    document.getElementById('italicBtn').addEventListener('click', () => formatText('italic'));
+    document.getElementById('underlineBtn').addEventListener('click', () => formatText('underline'));
+
+    // Keyboard shortcuts for formatting
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+        if (e.key === 'b') { e.preventDefault(); formatText('bold'); }
+        else if (e.key === 'i') { e.preventDefault(); formatText('italic'); }
+        else if (e.key === 'u') { e.preventDefault(); formatText('underline'); }
+      }
+    });
+
+    // ===== VOICE DICTATION =====
+    const voiceBtn = document.getElementById('voiceBtn');
+    let recognition = null;
+    let isRecording = false;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language || 'en-US';
+
+      let finalTranscript = '';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceBtn.classList.add('recording');
+        voiceBtn.textContent = '⏹';
+        showToast('Listening... Speak now', 'success');
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + ' ';
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        const cursorPos = editor.selectionStart;
+        const textBefore = editor.value.substring(0, cursorPos);
+        const textAfter = editor.value.substring(cursorPos);
+        editor.value = textBefore + finalTranscript + interimTranscript + textAfter;
+        updateWordCount();
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== 'no-speech') {
+          showToast(`Voice error: ${event.error}`, 'error');
+        }
+        stopRecording();
+      };
+
+      recognition.onend = () => {
+        stopRecording();
+      };
+    } else {
+      voiceBtn.disabled = true;
+      voiceBtn.title = 'Voice dictation not supported in this browser';
+      voiceBtn.style.opacity = '0.4';
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      voiceBtn.classList.remove('recording');
+      voiceBtn.textContent = '🎤';
+      finalTranscript = '';
+    }
+
+    voiceBtn.addEventListener('click', () => {
+      if (!recognition) return;
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        finalTranscript = '';
+        try {
+          recognition.start();
+        } catch (e) {
+          showToast('Could not start voice recognition', 'error');
+        }
+      }
+    });
+
+    // ===== IMAGE UPLOAD =====
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const imagePreviews = document.getElementById('imagePreviews');
+    const imageBtn = document.getElementById('imageBtn');
+    let uploadedImages = [];
+
+    function handleFiles(files) {
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        if (file.size > 5 * 1024 * 1024) {
+          showToast(`${file.name}: File too large (max 5MB)`, 'error');
+          continue;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const imageData = {
+            id: Date.now() + Math.random(),
+            name: file.name,
+            data: e.target.result,
+            type: file.type
+          };
+          uploadedImages.push(imageData);
+          renderImagePreviews();
+          showToast(`Added ${file.name}`, 'success');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function renderImagePreviews() {
+      imagePreviews.innerHTML = '';
+      uploadedImages.forEach((img, index) => {
+        const div = document.createElement('div');
+        div.className = 'image-preview';
+        div.setAttribute('role', 'listitem');
+        div.innerHTML = `
+          <img src="${img.data}" alt="${img.name}" loading="lazy">
+          <button class="remove-btn" aria-label="Remove ${img.name}" data-index="${index}">✕</button>
+        `;
+        imagePreviews.appendChild(div);
+      });
+    }
+
+    imagePreviews.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-btn')) {
+        const index = parseInt(e.target.dataset.index);
+        uploadedImages.splice(index, 1);
+        renderImagePreviews();
+        showToast('Image removed', 'warning');
+      }
+    });
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+    fileInput.addEventListener('click', (e) => e.stopPropagation());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('drag-active');
+    });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-active'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-active');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    imageBtn.addEventListener('click', () => fileInput.click());
+
+    // Insert image into editor at cursor
+    imagePreviews.addEventListener('dblclick', (e) => {
+      const preview = e.target.closest('.image-preview');
+      if (preview) {
+        const index = Array.from(imagePreviews.children).indexOf(preview);
+        if (index >= 0) {
+          const img = uploadedImages[index];
+          const cursorPos = editor.selectionStart;
+          const markdown = `![${img.name}](${img.data})`;
+          editor.value = editor.value.substring(0, cursorPos) + markdown + editor.value.substring(cursorPos);
+          editor.focus();
+          updateWordCount();
+        }
+      }
+    });
+
+    // ===== MEMORY SYSTEM =====
+    function saveMemory() {
+      const text = editor.value.trim();
+      if (!text && uploadedImages.length === 0) return;
+
+      const memory = {
+        id: nextMemoryId++,
+        text: text,
+        images: [...uploadedImages],
+        timestamp: Date.now(),
+        wordCount: text.trim() ? text.trim().split(/\s+/).length : 0
+      };
+
+      memories.unshift(memory);
+      renderMemories();
+
+      // Clear editor
+      editor.value = '';
+      uploadedImages = [];
+      renderImagePreviews();
+      updateWordCount();
+      editor.focus();
+
+      showToast('Memory stored • Will vanish on tab close', 'success');
+    }
+
+    // Auto-save on blur (simulates "memory consolidation")
+    let saveTimeout;
+    editor.addEventListener('blur', () => {
+      saveTimeout = setTimeout(saveMemory, 2000);
+    });
+    editor.addEventListener('focus', () => clearTimeout(saveTimeout));
+
+    // Also save on Enter with Ctrl/Cmd
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        saveMemory();
+      }
+    });
+
+    function renderMemories() {
+      if (memories.length === 0) {
+        memoryList.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+      memoryList.innerHTML = memories.map(m => `
+        <div class="memory-card" data-id="${m.id}" role="listitem" tabindex="0">
+          <div class="memory-preview">${escapeHtml(m.text) || '<em style="color:var(--muted)">[No text - images only]</em>'}</div>
+          <div class="memory-meta">
+            <span>${formatTime(m.timestamp)}</span>
+            <span>•</span>
+            <span>${m.wordCount} words</span>
+            ${m.images.length > 0 ? `<span class="memory-tag image">${m.images.length} img${m.images.length > 1 ? 's' : ''}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatTime(ts) {
+      const date = new Date(ts);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    memoryList.addEventListener('click', (e) => {
+      const card = e.target.closest('.memory-card');
+      if (card) {
+        const id = parseInt(card.dataset.id);
+        const memory = memories.find(m => m.id === id);
+        if (memory) {
+          editor.value = memory.text;
+          uploadedImages = [...memory.images];
+          renderImagePreviews();
+          updateWordCount();
+          editor.focus();
+          showToast('Memory recalled', 'success');
+        }
+      }
+    });
+
+    memoryList.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.memory-card');
+        if (card) card.click();
+      }
+    });
+
+    // ===== CLEAR ALL =====
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (confirm('Clear all memories? This cannot be undone.')) {
+        memories = [];
+        nextMemoryId = 1;
+        editor.value = '';
+        uploadedImages = [];
+        renderImagePreviews();
+        updateWordCount();
+        renderMemories();
+        showToast('All memories cleared', 'warning');
+      }
+    });
+
+    // ===== SHORTCUTS MODAL =====
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    document.getElementById('shortcutsBtn').addEventListener('click', () => {
+      shortcutsModal.classList.add('open');
+      document.getElementById('closeModal').focus();
+    });
+    document.getElementById('closeModal').addEventListener('click', () => shortcutsModal.classList.remove('open'));
+    shortcutsModal.addEventListener('click', (e) => {
+      if (e.target === shortcutsModal) shortcutsModal.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        shortcutsModal.classList.remove('open');
+        if (isRecording && recognition) recognition.stop();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+        e.preventDefault();
+        shortcutsModal.classList.add('open');
+      }
+    });
+
+    // ===== TOASTS =====
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'slide-in 0.3s ease-out reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ===== WARN ON CLOSE =====
+    window.addEventListener('beforeunload', (e) => {
+      if (editor.value.trim() || memories.length > 0 || uploadedImages.length > 0) {
+        e.preventDefault();
+        e.returnValue = 'All memories will be lost. Are you sure?';
+        return e.returnValue;
+      }
+    });
+
+    // ===== INITIAL FOCUS =====
+    editor.focus();
+
+    // ===== EASTER EGG: KONAMI CODE =====
+    let konami = [];
+    const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
+    document.addEventListener('keydown', (e) => {
+      konami.push(e.code);
+      if (konami.length > konamiCode.length) konami.shift();
+      if (konami.join(',') === konamiCode.join(',')) {
+        document.documentElement.setAttribute('data-theme', 'pride');
+        document.getElementById('themeBadge').textContent = '🏳️‍🌈 KONAMI!';
+        showToast('🏳️‍🌈 Pride mode activated!', 'success');
+      }
+    });
+    // ===== THEME CHOOSER =====
+    const ALL_THEMES = [
+      { key: 'winter', name: 'Winter', dot: '#7dd3fc' },
+      { key: 'spring', name: 'Spring', dot: '#69f0ae' },
+      { key: 'summer', name: 'Summer', dot: '#ffb300' },
+      { key: 'autumn', name: 'Autumn', dot: '#ff6d00' },
+      { key: 'halloween', name: 'Halloween', dot: '#ff00ff' },
+      { key: 'christmas', name: 'Christmas', dot: '#c62828' },
+      { key: 'valentine', name: "Valentine's", dot: '#ec407a' },
+      { key: 'april-fools', name: 'April Fools', dot: '#ff6b6b' },
+      { key: 'pride', name: 'Pride', dot: '#ff007f' },
+      { key: 'midnight', name: 'Midnight', dot: '#5b8cff' },
+      { key: 'solar-flare', name: 'Solar Flare', dot: '#ff6f00' }
+    ];
+
+    function activeThemeKey() {
+      return manualTheme || getCurrentTheme().theme;
+    }
+
+    function renderThemeGrid() {
+      const grid = document.getElementById('themeGrid');
+      grid.innerHTML = ALL_THEMES.map(t => `
+        <button class="theme-swatch ${activeThemeKey() === t.key ? 'active' : ''}" data-theme-key="${t.key}" title="${t.name}">
+          <span class="theme-dot" style="background:${t.dot}"></span>
+          <span>${t.name}</span>
+        </button>
+      `).join('');
+      updateChromaOrder();
+    }
+
+    function updateChromaOrder() {
+      const order = ALL_THEMES.map(t => t.name[0]).join('');
+      document.getElementById('chromaOrder').textContent = order + ' · ' + ALL_THEMES.length + ' chromas';
+    }
+
+    document.getElementById('themeGrid').addEventListener('click', (e) => {
+      const sw = e.target.closest('.theme-swatch');
+      if (!sw) return;
+      manualTheme = sw.dataset.themeKey;
+      applyTheme(manualTheme);
+      renderThemeGrid();
+      showToast('Theme locked: ' + manualTheme, 'success');
+    });
+
+    // ===== SETTINGS PANEL =====
+    const settingsPanel = document.getElementById('settingsPanel');
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      settingsPanel.classList.toggle('open');
+      renderThemeGrid();
+    });
+    document.getElementById('closeSettings').addEventListener('click', () => settingsPanel.classList.remove('open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') settingsPanel.classList.remove('open');
+    });
+
+    // Settings state
+    const settings = {
+      fontSize: 16,
+      radius: 16,
+      accentShift: 0,
+      wobble: 1,
+      typingSound: 'off',
+      particleCount: 50,
+      randomFact: true
+    };
+
+    applySettingsToCSS = () => {
+      document.documentElement.style.setProperty('--fs', settings.fontSize + 'px');
+      document.documentElement.style.setProperty('--radius', settings.radius + 'px');
+      document.documentElement.style.setProperty('--radius-sm', Math.max(0, settings.radius / 2) + 'px');
+      document.documentElement.style.filter = settings.accentShift ? `hue-rotate(${settings.accentShift}deg)` : '';
+
+      const ed = document.getElementById('editor');
+      if (ed) {
+        ed.style.fontSize = settings.fontSize + 'px';
+      }
+    }
+
+    document.getElementById('fontSize').addEventListener('input', (e) => {
+      settings.fontSize = parseInt(e.target.value);
+      applySettingsToCSS();
+    });
+    document.getElementById('radius').addEventListener('input', (e) => {
+      settings.radius = parseInt(e.target.value);
+      applySettingsToCSS();
+    });
+    document.getElementById('accentShift').addEventListener('input', (e) => {
+      settings.accentShift = parseInt(e.target.value);
+      applySettingsToCSS();
+    });
+    document.getElementById('wobble').addEventListener('change', (e) => {
+      settings.wobble = parseInt(e.target.value);
+      document.body.style.setProperty('--wobble', settings.wobble);
+      if (settings.wobble > 0) {
+        document.getElementById('editor').style.letterSpacing = settings.wobble > 1 ? '0.5px' : '0px';
+      }
+    });
+    document.getElementById('typingSound').addEventListener('change', (e) => {
+      settings.typingSound = e.target.value;
+    });
+    document.getElementById('particleCount').addEventListener('change', (e) => {
+      settings.particleCount = parseInt(e.target.value);
+    });
+
+    // Useless stats
+    let keysTyped = 0;
+    editor.addEventListener('input', () => {
+      try {
+        keysTyped += 1;
+        document.getElementById('statKeys').textContent = keysTyped;
+        const words = editor.value.trim() ? editor.value.trim().split(/\s+/).length : 0;
+        document.getElementById('statWords').textContent = words;
+        document.getElementById('statEntropy').textContent = Math.floor(editor.value.length * 4.7);
+        document.getElementById('statEpoch').textContent = Date.now();
+      } catch (err) {}
+    });
+
+    // Random useless fact (Mandelbrot, oboe, banana, etc.)
+    const FACTS = [
+      'The number 1729 is the smallest number expressible as the sum of two cubes in two different ways.',
+      'Bananas are slightly radioactive due to potassium-40.',
+      'The wooden stick of a standard 3.5mm earphone jack can be used as a guitar pick in emergencies.',
+      'A group of flamingos is called a flamboyance.',
+      'Octopuses have three hearts and blue blood.',
+      'The name "Google" came from a misspelling of "googol".',
+      '0.1 + 0.2 in IEEE-754 floating point is 0.30000000000000004.',
+      'The average cloud weighs about 1.1 million pounds.',
+      'It takes 3.3 milliseconds for light to travel 1,000 km in a vacuum.',
+      'The Fibonacci sequence appears in the spiral of a nautilus shell.',
+      'A day on Venus is longer than its year.',
+      'Shakespeare invented over 1,700 words.'
+    ];
+    if (settings.randomFact) {
+      setInterval(() => {
+        const fact = FACTS[Math.floor(Math.random() * FACTS.length)];
+        document.getElementById('chromaOrder').textContent = fact.slice(0, 52);
+      }, 9000);
+    }
+
+    // ===== EXPORT (MAXIMUM BLOAT) =====
+    let exportCount = 0;
+
+    function randomHex(n) {
+      let s = '';
+      for (let i = 0; i < n; i++) s += Math.floor(Math.random() * 16).toString(16);
+      return s;
+    }
+
+    function collectExportPixels() {
+      // Gather current editor content + images
+      const text = editor.value || '';
+      const images = uploadedImages.map(i => i.data);
+      return { text, images };
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // Build a huge PNG with maximal metadata via a DataURL trick
+    // Canvas exports cannot carry EXIF, so we build a PNG container with
+    // custom tEXt chunks containing tons of useless metadata, plus additive padding.
+    function buildHugePng(dataUrl, metadata) {
+      // dataUrl is "data:image/png;base64,...."
+      const base64 = dataUrl.split(',')[1];
+      const raw = atob(base64);
+      const uint8 = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) uint8[i] = raw.charCodeAt(i);
+
+      // Parse PNG: 8-byte sig + chunks
+      const chunks = [];
+      let idx = 8;
+      while (idx < uint8.length) {
+        const len = (uint8[idx] << 24) | (uint8[idx + 1] << 16) | (uint8[idx + 2] << 8) | uint8[idx + 3];
+        const type = String.fromCharCode(uint8[idx + 4], uint8[idx + 5], uint8[idx + 6], uint8[idx + 7]);
+        const dataStart = idx + 8;
+        const dataEnd = dataStart + len;
+        chunks.push({ type, data: uint8.slice(dataStart, dataEnd) });
+        idx = dataEnd + 4; // skip crc
+        if (type === 'IEND') break;
+      }
+
+      // Build tEXt chunks
+      function makeChunk(type, data) {
+        const len = data.length;
+        const out = new Uint8Array(12 + len);
+        out[0] = (len >>> 24) & 0xff; out[1] = (len >>> 16) & 0xff;
+        out[2] = (len >>> 8) & 0xff; out[3] = len & 0xff;
+        for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+        out.set(data, 8);
+        // CRC
+        let crc = 0xffffffff;
+        const crcTable = makeChunk._crcTable || (makeChunk._crcTable = (() => {
+          const t = new Uint32Array(256);
+          for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+            t[n] = c >>> 0;
+          }
+          return t;
+        })());
+        const crcBytes = new Uint8Array(4 + len);
+        crcBytes.set(out.slice(4, 8), 0);
+        crcBytes.set(data, 4);
+        for (let i = 0; i < crcBytes.length; i++) crc = crcTable[(crc ^ crcBytes[i]) & 0xff] ^ (crc >>> 8);
+        crc = (crc ^ 0xffffffff) >>> 0;
+        out[8 + len] = (crc >>> 24) & 0xff;
+        out[9 + len] = (crc >>> 16) & 0xff;
+        out[10 + len] = (crc >>> 8) & 0xff;
+        out[11 + len] = crc & 0xff;
+        return out;
+      }
+
+      // Assemble
+      const parts = [];
+      parts.push(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]));
+
+      // copy original chunks except IEND and tEXt
+      for (const c of chunks) {
+        if (c.type === 'tEXt' || c.type === 'zTXt') continue;
+        if (c.type === 'IEND') {
+          // insert metadata chunks before IEND
+          for (const [k, v] of Object.entries(metadata)) {
+            const key = k.substring(0, 79).replace(/\0/g, '');
+            const val = String(v).substring(0, 100000);
+            const kv = new TextEncoder().encode(key + '\0' + val);
+            parts.push(makeChunk('tEXt', kv));
+          }
+          // insane padding chunk with random noise
+          const padSize = 2 * 1024 * 1024; // 2MB noise
+          const pad = new Uint8Array(64 + padSize);
+          pad.set(new TextEncoder().encode('Comment\0'), 0);
+          for (let i = 64; i < pad.length; i++) pad[i] = Math.floor(Math.random() * 256);
+          parts.push(makeChunk('tEXt', pad));
+          parts.push(makeChunk('IEND', new Uint8Array(0)));
+        } else {
+          parts.push(makeChunk(c.type, c.data));
+        }
+      }
+
+      // Concatenate
+      let total = 0;
+      parts.forEach(p => total += p.length);
+      const out = new Uint8Array(total);
+      let off = 0;
+      parts.forEach(p => { out.set(p, off); off += p.length; });
+      return new Blob([out], { type: 'image/png' });
+    }
+
+    async function exportPng(maxWidthOverride) {
+      try {
+        const maxWidth = maxWidthOverride || parseInt(document.getElementById('exportPngMax').value) || 3840;
+        const canvas = document.getElementById('exportCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Determine dimensions from rendered content
+        const content = collectExportPixels();
+        const textW = Math.min(maxWidth, 1600);
+        const textH = Math.max(720, Math.ceil(textW * 1.2));
+
+        canvas.width = textW;
+        canvas.height = textH;
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, textW, textH);
+        grad.addColorStop(0, '#0a0a0f');
+        grad.addColorStop(1, '#12121a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, textW, textH);
+
+        // Border
+        ctx.strokeStyle = '#2a2a3a';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(8, 8, textW - 16, textH - 16);
+
+        // Title
+        ctx.fillStyle = '#00d4aa';
+        ctx.font = 'bold 40px monospace';
+        ctx.fillText('EPHEMERAL NOTES', 30, 60);
+
+        // Timestamp + bloat text
+        ctx.fillStyle = '#6b6b7a';
+        ctx.font = '16px monospace';
+        ctx.fillText('Exported: ' + new Date().toISOString(), 30, 90);
+        ctx.fillText('Random seed: ' + randomHex(16), 30, 112);
+
+        // Body text
+        ctx.fillStyle = '#e8e8ec';
+        ctx.font = '20px monospace';
+        const lines = (content.text || '(empty note)').split('\n');
+        let y = 150;
+        for (const line of lines) {
+          if (y > textH - 40) break;
+          const wrapped = line.match(/.{1,80}/g) || [''];
+          for (const chunk of wrapped) {
+            ctx.fillText(chunk, 30, y);
+            y += 26;
+            if (y > textH - 40) break;
+          }
+        }
+
+        // Useless metadata footer
+        ctx.fillStyle = '#4a5a7a';
+        ctx.font = '12px monospace';
+        ctx.fillText('Word/Bytes balance: ' + randomHex(32), 30, textH - 20);
+        ctx.fillText('Photon ticks: ' + Math.floor(Math.random() * 1e15), 30, textH - 40);
+        ctx.fillText('Refraction index: ' + (Math.random() * 100).toFixed(9), 30, textH - 60);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const metadata = buildUselessMetadata(content.text);
+        const blob = buildHugePng(dataUrl, metadata);
+
+        downloadBlob(blob, `ephemeral-notes-${Date.now()}.png`);
+        exportCount++;
+        document.getElementById('statExports').textContent = exportCount;
+        showToast(`PNG exported (${(blob.size / 1024 / 1024).toFixed(1)} MB of pure bloat)`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('PNG export failed: ' + err.message, 'error');
+      }
+    }
+
+    function buildUselessMetadata(text) {
+      return {
+        'Software': 'Ephemeral Notes ' + Math.random().toString(36).slice(2),
+        'Comment': 'Generated with maximum bloat. Text length: ' + (text || '').length + ' bytes. Random checksum: ' + randomHex(64),
+        'Description': 'This file includes 2MB of random noise specifically to waste your storage.',
+        'Title': 'Ephemeral Notes Snapshot ' + new Date().toISOString(),
+        'Author': 'Anonymous / ' + randomHex(8),
+        'Copyright': '(c) ' + new Date().getFullYear() + ' Nobody',
+        'Creation Time': new Date().toISOString(),
+        'Modify Date': new Date().toISOString(),
+        'XML:com.adobe.xmp': '<?xpacket begin="\uFEFF"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description rdf:about="" xmlns:ns1="http://ns.example.ephemeral/" ns1:Random="' + randomHex(512) + '"/></rdf:RDF></x:xmpmeta><?xpacket end="w"?>',
+        'Document': 'Chunk' + randomHex(1024) + randomHex(1024),
+        'Editor': 'Useless Editor v' + Math.floor(Math.random() * 100) + '.' + Math.floor(Math.random() * 100),
+        'Page Layout': 'Aen' + randomHex(16),
+        'Warning': '0x' + randomHex(256)
+      };
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // PDF export - bloated with metadata comments and 2MB noise comment
+    async function exportPdf() {
+      try {
+        const content = collectExportPixels();
+        // Build a minimal PDF with a huge comment stream of noise
+        const lines = (content.text || '(empty note)').split('\n').slice(0, 60);
+        const esc = (s) => s.replace(/[\\()]/g, '\\$&');
+
+        const pageW = 595, pageH = 842; // A4 points
+        let streamParts = [];
+        streamParts.push('0.04 0.04 0.06 rg 0 0 ' + pageW + ' ' + pageH + ' re f');
+        streamParts.push('0.00 0.83 0.67 RG 3 w 20 20 ' + (pageW - 40) + ' ' + (pageH - 40) + ' re S');
+        streamParts.push('BT /F1 20 Tf 0.93 0.93 0.94 rg 1 0 0 1 40 ' + (pageH - 60) + ' Tm (EPHEMERAL NOTES) Tj ET');
+        streamParts.push('BT /F1 10 Tf 0.42 0.42 0.48 rg 1 0 0 1 40 ' + (pageH - 85) + ' Tm (Exported: ' + new Date().toISOString() + ') Tj ET');
+        streamParts.push('BT /F1 10 Tf 0.42 0.42 0.48 rg 1 0 0 1 40 ' + (pageH - 100) + ' Tm (UUID: ' + randomHex(32) + ') Tj ET');
+        streamParts.push('BT /F1 12 Tf 0.91 0.91 0.92 rg 1 0 0 1 40 ' + (pageH - 130) + ' Tm');
+        let y = pageH - 130;
+        for (const line of lines) {
+          const wrapped = line.match(/.{1,90}/g) || [''];
+          for (const chunk of wrapped) {
+            if (y < 60) break;
+            streamParts.push('(' + esc(chunk) + ') Tj 1 0 0 1 0 -16 Tm');
+            y -= 16;
+          }
+          if (y < 60) break;
+        }
+        streamParts.push('ET');
+        // Canvas + text refs
+        const textStream = streamParts.join('\n');
+
+        // noise comment
+        let noise = '';
+        for (let i = 0; i < 20000; i++) noise += randomHex(64) + (i % 50 === 0 ? '\n' : ' ');
+
+        const objects = [];
+        objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+        objects.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+        objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH + '] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>');
+        objects.push('<< /Length ' + textStream.length + ' >>\nstream\n' + textStream + '\nendstream');
+        objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>');
+        // huge Info object full of useless metadata
+        const info = '<< /Title (Ephemeral Notes ' + Date.now() + ') /Author (Anonymous ' + randomHex(16) + ') /Subject (' + randomHex(400) + ') /Keywords (' + randomHex(1000) + ') /Creator (Useless Notes v' + Math.floor(Math.random()*99) + ') /Producer (Bloat-O-Matic ' + randomHex(32) + ') /CreationDate (D:' + new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0,14) + ') /ModDate (D:' + new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0,14) + ') /BloatLevel (MAXIMUM) /RefractionIndex (' + (Math.random()*100).toFixed(12) + ') /RandomChecksum (' + randomHex(256) + ') >>';
+        objects.push(info);
+        objects.push('<< /Length ' + noise.length + ' >>\nstream\n' + noise + '\nendstream');
+
+        // Assemble
+        const encoder = new TextEncoder();
+        let out = '';
+        out += '%PDF-1.7\n';
+        // add huge comment near header
+        out += '%' + randomHex(4096) + '\n';
+        out += '%' + randomHex(4096) + '\n';
+        const offsets = [];
+        for (let i = 0; i < objects.length; i++) {
+          offsets.push(out.length);
+          out += (i + 1) + ' 0 obj\n' + objects[i] + '\nendobj\n';
+        }
+        const xrefPos = out.length;
+        out += 'xref\n0 ' + (objects.length + 1) + '\n';
+        out += '0000000000 65535 f \n';
+        for (const off of offsets) out += off.toString().padStart(10, '0') + ' 00000 n \n';
+        out += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R /Info ' + objects.length + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+
+        const bytes = encoder.encode(out);
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        downloadBlob(blob, `ephemeral-notes-${Date.now()}.pdf`);
+        exportCount++;
+        document.getElementById('statExports').textContent = exportCount;
+        showToast(`PDF exported (${(blob.size / 1024 / 1024).toFixed(1)} MB of pure bloat)`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('PDF export failed: ' + err.message, 'error');
+      }
+    }
+
+    document.getElementById('exportPngBtn').addEventListener('click', () => exportPng());
+    document.getElementById('exportPdfBtn').addEventListener('click', exportPdf);
+
+    // Apply initial settings
+    applySettingsToCSS();
+    renderThemeGrid();
+  </script>
+</body>
+</html>
